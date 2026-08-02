@@ -22,7 +22,7 @@ Slugs are namespaced by a leading folder. Typical namespaces (a given brain may 
 - `hubs/<slug>` — an index page that ties a cluster of threads together (type `concept`, `status: hub`)
 - `concepts/<slug>`, `tools/<slug>`, `people/<slug>`, plus domain folders — mirror what the brain already uses
 
-Slug style: lowercase kebab-case, descriptive. For dated external sources append a short date/venue tag, e.g. `references/<topic>-<venue>-<yymm>` or `…-chat-2607`. Keep the slug stable once created — it's the citation key other pages link to.
+Slug style: lowercase kebab-case, descriptive. For dated external sources append a short date/venue tag, e.g. `references/<topic>-<venue>-<yymm>` or `…-chat-2607`. Keep the slug stable once created — it's the citation key other pages link to. If a slug really has to move, see [Renaming a slug](#renaming-a-slug-deprecation--redirect) — never just re-create the page elsewhere and leave a hole.
 
 ## Page types & frontmatter
 
@@ -92,6 +92,51 @@ Checklist after `put_page` on a remote client:
 
 When a new thread belongs to an existing cluster, **also update the hub page**: add a one-line bullet describing it under the right section, and create the hub↔page edges. A thread that isn't listed in its hub is effectively lost. (Example: one brain routes all its work threads under `hubs/evergen`, split into "data infrastructure" and "control / modelling" sections — new work gets a bullet in the matching section plus the edges.)
 
+## Renaming a slug (deprecation + redirect)
+
+gbrain has **no native redirect**. `resolve_slugs` is fuzzy *partial-slug matching*, not redirect resolution — it will not rescue a stale citation. And **edges do not follow a rename**: links are stored per page, so a new slug starts with an empty graph while the old page keeps every edge. A rename is therefore a migration, not a rename.
+
+**First, decide whether to rename at all.** Usually don't. The real problem is almost always *discoverability*, not the folder name — a hub nobody can find because `tags: []` and `status:` is wrong is broken; a hub sitting in `concepts/` instead of `hubs/` is merely untidy. Fix the frontmatter and note the discrepancy in the body, and you're done.
+
+Rename only when **both** hold:
+- the namespace is genuinely misleading (a `project` filed under `references/`, not just an older convention), **and**
+- the page is high-traffic — a hub, or cited by 3+ pages — so the mislabel actively misroutes readers.
+
+Otherwise leave the slug and add one italic line to the body: *"predates the `hubs/` convention; kept for link stability."*
+
+**If you do rename, the full procedure:**
+
+1. `get_backlinks(old)` and `get_links(old)` — inventory inbound and outbound edges *before* touching anything. This is the step people skip, and it's the one that loses the graph.
+2. `put_page(new_slug, …)` with the full content.
+3. Re-add every outbound edge from the new slug (from step 1's `get_links`).
+4. For each backlink: edit the citing page's **body text** to point at the new slug, then `add_link(citing_page, new_slug, …)`. Body links and graph edges are separate — fixing one silently leaves the other stale.
+5. `put_page(old_slug, …)` with a **tombstone** (below).
+6. `add_link(old_slug, new_slug, 'superseded-by')`.
+
+**The tombstone** — a deliberately live, deliberately tiny page:
+
+```markdown
+---
+type: <same type as the original>
+status: moved
+moved_to: <new-slug>
+date: 2026-08-02T00:00:00.000Z
+tags: [moved]
+---
+
+# Moved → `<new-slug>`
+
+Renamed 2026-08-02. Current content lives at [<new-slug>](<relative-path>.md).
+Nothing on this page is maintained.
+```
+
+Two rules that make or break it:
+
+- **Keep the body to a pointer.** Never leave the original text behind. Duplicate content means two pages with near-identical embeddings competing in semantic search, which splits results and is worse than the broken link you were fixing.
+- **Never `delete_page` a tombstone.** Soft-delete hides the row from `get_page`, `search` and `list_pages`, and the autopilot purge phase hard-deletes it after ~72h — which destroys the redirect. A tombstone is a live page forever, or until you've confirmed nothing cites the old slug.
+
+**When reading:** if `get_page` returns `status: moved`, follow `moved_to` before using anything on the page.
+
 ## Consolidation pattern (research → brain)
 
 When asked to fold a batch of links/chats into the brain:
@@ -106,3 +151,5 @@ When asked to fold a batch of links/chats into the brain:
 - `add_link(from, to, link_type)` — one graph edge.
 - `search` / `query` — find existing pages before creating; `list_pages` for recency/type sweeps.
 - `get_page(slug)` — read a neighbour to match style; `get_backlinks` / `get_links` to check wiring.
+- `resolve_slugs(partial)` — **fuzzy partial-slug match only.** Useful for "what was that page called"; it is *not* redirect resolution and won't recover a renamed slug.
+- `delete_page(slug)` — soft-delete, recoverable ~72h, then hard-purged by autopilot. Not a deprecation mechanism; see [Renaming a slug](#renaming-a-slug-deprecation--redirect).
