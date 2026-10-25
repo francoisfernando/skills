@@ -45,11 +45,31 @@ tags: [topic, area]
 ---
 type: reference
 checked: 2026-07-20T00:00:00.000Z   # or `date:` for a dated artifact/chat
+admiralty: C3                        # source reliability + claim credibility — see below
+citation_integrity: unchecked        # only when the source cites studies/data
 tags: [topic, source-kind]
 ---
 
 # <Title>
 ```
+
+### Grading references — Admiralty Code
+
+Every **new** `references/*` page gets an `admiralty:` grade (NATO STANAG 2511). Pages written before 2026-10-26 are ungraded — grade one only when you substantively update it. Two independent axes, because a biased source can make a true claim and a reputable one can overreach:
+
+| Source reliability (track record, bias, incentives) | Claim credibility (the page's core claim) |
+|---|---|
+| **A** completely reliable | **1** confirmed by independent sources |
+| **B** usually reliable (peer-reviewed venue, primary docs) | **2** probably true |
+| **C** fairly reliable (reputable practitioner, vendor docs on own product) | **3** possibly true |
+| **D** not usually reliable (advocate or vendor with a stake) | **4** doubtful |
+| **E** unreliable (demonstrated misrepresentation) | **5** improbable |
+| **F** cannot be judged (anonymous, no record) | **6** cannot be judged |
+
+- Grade the **core claim**, not every claim; say why in one sentence in the framing line (e.g. "**Admiralty D3** — advocate with a product line; the cited study is real but unreplicated").
+- `citation_integrity:` `passed` | `partial` | `failed` | `unchecked` — set it when the source leans on cited studies. `failed` means the citations don't support the sentences they're attached to (wrong authors, omitted contradicting results, no relevant measurement). On `failed`, also add the `unreliable-citations` tag, a one-line `citation_audit:` summary in frontmatter, and a `> ⚠️` warning blockquote under the H1.
+- Checking citations means fetching the primary source (PubMed E-utilities, Europe PMC, Crossref work well when publisher sites block fetching), not trusting the citing article's description of it.
+- For health pages, grade individual cited studies by design (RCT / cohort / cross-sectional / animal) inside the body; `admiralty:` stays the page-level summary.
 
 **Hub (index page):**
 ```markdown
@@ -67,7 +87,7 @@ Tags in frontmatter are reconciled automatically on `put_page` — no separate c
 
 ## House style for the body
 
-- Open with a one-line framing: what this is and (for a reference) its source + any author bias to weight.
+- Open with a one-line framing: what this is and (for a reference) its source, any author bias to weight, and its Admiralty grade with the reason.
 - Dense and skimmable: tables for comparisons/matrices, short sections with `##` headers, dated claims.
 - Link liberally with `[[wikilinks]]` to related slugs — they aid reading and *do* auto-resolve to edges when the brain is written locally.
 - For a reference, name the source at the bottom (publication/URL, sparingly quoted). For a project, end with open questions and a "Rhymes" note connecting it to sibling threads.
