@@ -22,6 +22,7 @@ ln -s ~/projects/skills/skills/ratify-emergent-design ~/.claude/skills/ratify-em
 | Skill | What it does |
 |---|---|
 | [ratify-emergent-design](./skills/ratify-emergent-design/SKILL.md) | Find the architectural patterns and conventions that emerged in a codebase without being decided, get an intentional/accidental ruling on each, and codify the rulings into `CONTEXT.md`, ADRs, and style rules — with the accidental ones ledgered as design debt. Documents what *is*; never refactors. |
+| [recent-sessions](./skills/recent-sessions/SKILL.md) | List your last few Claude Code sessions grouped by repository, each with the `cd` and `claude -r` command that resumes it. `claude --resume` only shows sessions started in the current folder, so this is how you find where an earlier session ran. |
 
 ## Philosophy
 
